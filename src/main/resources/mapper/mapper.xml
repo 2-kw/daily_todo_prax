@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="project.dailytodoprac.dao.TodoMapper">
+
+    <resultMap id="todoResultMap" type="project.dailytodoprac.model.Todo">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="completed" column="completed"/>
+        <result property="todoDate" column="todo_date"/>
+        <result property="todoTime" column="todo_time"/>
+    </resultMap>
+
+    <resultMap id="todoDaySummaryMap" type="project.dailytodoprac.model.TodoDaySummary">
+        <id property="todoDate" column="todo_date"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="completedCount" column="completed_count"/>
+    </resultMap>
+
+    <!-- 할 일 리스트 조회 -->
+    <select id="findByDate"
+            parameterType="java.time.LocalDate"
+            resultMap="todoResultMap">
+        SELECT id, title, completed, todo_date, todo_time
+        FROM todo
+        WHERE todo_date = #{date}
+        ORDER BY id
+    </select>
+
+    <!-- 할 일 생성 -->
+    <insert id="insert"
+            parameterType="project.dailytodoprac.model.Todo"
+            useGeneratedKeys="true"
+            keyProperty="id">
+        INSERT INTO todo (title, completed, todo_date, todo_time)
+        VALUES (#{title}, #{completed}, #{todoDate}, #{todoTime})
+    </insert>
+
+    <!-- 할 일 완료 여부 업데이트 -->
+    <update id="updateCompleted"
+            parameterType="project.dailytodoprac.model.command.UpdateTodoCompletionCommand">
+        UPDATE todo
+        SET completed = #{completed}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 할 일 수정 -->
+    <update id="updateTodo"
+            parameterType="project.dailytodoprac.model.command.UpdateTodoCommand">
+        UPDATE todo
+        SET title = #{title}, todo_time = #{todoTime}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 할 일 삭제 -->
+    <delete id="deleteById" parameterType="java.lang.Long">
+        DELETE FROM todo
+        WHERE id = #{id}
+    </delete>
+
+    <!-- 할 일 알림용 할 일 조회 -->
+    <select id="findReminderTodos" resultMap="todoResultMap">
+        SELECT id, title, completed, todo_date, todo_time
+        FROM todo
+        WHERE completed = FALSE
+        AND todo_time IS NOT NULL
+        ORDER BY todo_date, todo_time, id
+    </select>
+
+    <!-- 월별 할 일 개수 조회 -->
+    <select id="findCalendarSummary" resultMap="todoDaySummaryMap">
+        SELECT todo_date,
+        COUNT(*) AS total_count,
+        SUM(CASE WHEN completed THEN 1 ELSE 0 END) AS completed_count
+        FROM todo
+        WHERE todo_date >= #{startDate}
+        AND todo_date &lt; #{endDate}
+        GROUP BY todo_date
+        ORDER BY todo_date
+    </select>
+
+    <!-- 할 일 연기 -->
+    <update id="postponeTodo"
+            parameterType="project.dailytodoprac.model.command.PostponeTodoCommand">
+        UPDATE todo
+        SET todo_date = #{todoDate}
+        WHERE id = #{id}
+        AND completed = FALSE
+        AND todo_date &lt;= #{todoDate}
+    </update>
+</mapper>
