@@ -1,7 +1,9 @@
-import {Modal, Text, TextInput, View} from "react-native";
+import {Keyboard, Modal, Text, TextInput, View} from "react-native";
 import {ActionButton} from "../../common/ActionButton";
 import {Todo} from "../../types/Todo";
 import {useEffect, useState} from "react";
+import DateTimePicker from '@react-native-community/datetimepicker';
+import {formatTime} from "../../utils/DateUtils";
 
 type TodoFormModalProps = {
     visible: boolean;
@@ -15,15 +17,43 @@ type TodoFormModalProps = {
 
 export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo}: TodoFormModalProps) {
 
+    // 이미 등록된 할 일의 제목
     const [editingTitle, setEditingTitle] = useState<string>('');
+    // 이미 등록된 할 일의 시간
     const [editingTime, setEditingTime] = useState<string>('');
+    // 현재 시간 선택기에서 선택 중인 시간
+    const [pickerTime, setPickerTime] = useState<Date | null>(null);
+    // 제목이 빈값인지 여부 확인
+    const isValidTitle = editingTitle.trim().length> 0;
 
+    // 폼이 열리는 시점을 관리
     useEffect(() => {
         if (visible) {
             setEditingTitle(editingTodo?.title ?? '');
             setEditingTime(editingTodo?.todoTime ?? '');
+            setPickerTime(null);
         }
     }, [visible, editingTodo]);
+
+    // 시간 선택기 spinner를 오픈
+    function openTimePicker() {
+        Keyboard.dismiss();
+
+        if(pickerTime !== null) {
+            setPickerTime(null);
+            return;
+        }
+
+        const initialTime = new Date();
+
+        // 수정 시 기존에 있는 시간을 세팅
+        if (editingTime !== '') {
+            const [hours, minutes] = editingTime.split(':').map(Number);
+            initialTime.setHours(hours, minutes, 0, 0);
+        }
+
+        setPickerTime(initialTime);
+    }
 
     return (
         <View>
@@ -34,22 +64,40 @@ export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo
                     placeholder="제목"
                     value={editingTitle}
                     onChangeText={setEditingTitle}
+                    maxLength={200}
                 ></TextInput>
-                <TextInput
-                    placeholder="시간"
-                    value={editingTime}
-                    onChangeText={setEditingTime}
-                ></TextInput>
+                <ActionButton
+                    title={editingTime !== '' ? `시간 변경 · ${editingTime}` : '시간 선택'}
+                    onPress={openTimePicker}
+                />
+                {pickerTime !== null && (
+                    <View>
+                        <DateTimePicker
+                            value={pickerTime}
+                            mode="time"
+                            display="spinner"
+                            onValueChange={(_event, date) => {
+                                setEditingTime(formatTime(date));
+                                setPickerTime(null);
+                            }}
+
+                            onDismiss={() => {
+                                setPickerTime(null);
+                            }}
+                        />
+                    </View>
+                )}
+                {editingTime !== '' && (
+                    <ActionButton title="시간 비우기" onPress={() => setEditingTime('')}/>
+                )}
                 <ActionButton
                     title={editingTodo ? '수정' : '저장'}
                     onPress={() => onSaveTodo(editingTitle, editingTime || null)}
+                    disabled={!isValidTitle}
                 />
-                {editingTodo !== null ? (
-                    <ActionButton title='시간 비우기' onPress={() => setEditingTime('')} />
-                ) : null}
                 <ActionButton title='등록 취소' onPress={() => onClose()} />
             </Modal>
-}
+            }
         </View>
     )
 }
