@@ -3,15 +3,15 @@ import {Calendar} from "react-native-calendars";
 
 type CalendarViewProps = {
     selectedDate: string;
-    onSelectedDate: (date: string) => void;
+    onHandleSelectedDate: (date: string) => void;
 }
 
-export default function CalendarView({selectedDate, onSelectedDate}: CalendarViewProps) {
+export default function CalendarView({selectedDate, onHandleSelectedDate}: CalendarViewProps) {
     return (
         <View>
             <Calendar
                 initialDate={selectedDate}
-                onDayPress={(day) => onSelectedDate(day.dateString)}
+                onDayPress={(day) => onHandleSelectedDate(day.dateString)}
                 markedDates={{
                     [selectedDate]: {
                         selected: true,

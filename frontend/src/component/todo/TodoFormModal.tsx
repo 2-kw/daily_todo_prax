@@ -44,6 +44,9 @@ export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo
                     title={editingTodo ? '수정' : '저장'}
                     onPress={() => onSaveTodo(editingTitle, editingTime || null)}
                 />
+                {editingTodo !== null ? (
+                    <ActionButton title='시간 비우기' onPress={() => setEditingTime('')} />
+                ) : null}
                 <ActionButton title='등록 취소' onPress={() => onClose()} />
             </Modal>
 }

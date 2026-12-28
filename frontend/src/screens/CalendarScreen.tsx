@@ -4,11 +4,11 @@ import CalendarView from "../component/calendar/CalendarView";
 
 type CalendarScreenProps = {
     selectedDate: string;
-    onSelectedDate: (date: string) => void;
+    onHandleSelectedDate: (date: string) => void;
     onOpenTodo: () => void;
 }
 
-export default function CalendarScreen({selectedDate, onSelectedDate, onOpenTodo}: CalendarScreenProps) {
+export default function CalendarScreen({selectedDate, onHandleSelectedDate, onOpenTodo}: CalendarScreenProps) {
   return (
     <View>
       <CalendarHeader
@@ -17,7 +17,7 @@ export default function CalendarScreen({selectedDate, onSelectedDate, onOpenTodo
       />
       <CalendarView
           selectedDate={selectedDate}
-          onSelectedDate={onSelectedDate}
+          onHandleSelectedDate={onHandleSelectedDate}
       />
     </View>
   );

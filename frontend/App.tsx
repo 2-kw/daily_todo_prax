@@ -13,24 +13,35 @@ export default function App() {
   // 리액트가 상태를 초기화할 때 함수를 호출
   const [selectedDate, setSelectedDate] = useState<string>(getToday);
 
+  // 달력 화면 전환
   const openCalendar = () => {
       setCurrentScreen("calendarScreen");
   };
 
+  // 할 일 목록 화면 전환
   const openTodo = () => {
       setCurrentScreen("todoScreen");
   };
 
+  // 이전 날짜 이동
   const goToPreviousDay = () => {
       setSelectedDate(prevDate => moveDate(prevDate, -1));
   }
 
+  // 다음 날짜 이동
   const goToNextDay = () => {
       setSelectedDate(prevDate => moveDate(prevDate, 1));
   }
 
+  // 오늘 날짜 이동
   const goToToday = () => {
       setSelectedDate(getToday);
+  }
+
+  // 선택한 날짜 이동
+  const handleSelectedDate = (date: string) => {
+      setSelectedDate(date);
+      openTodo();
   }
 
   return (
@@ -46,7 +57,7 @@ export default function App() {
         ) : (
             <CalendarScreen
                 selectedDate={selectedDate}
-                onSelectedDate={setSelectedDate}
+                onHandleSelectedDate={handleSelectedDate}
                 onOpenTodo={openTodo}
             />
         )}
