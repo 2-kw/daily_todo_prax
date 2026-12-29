@@ -1,3 +1,4 @@
+import {safeArea} from "./src/styles/appStyles";
 import {useState} from "react";
 import {View} from 'react-native';
 import TodoScreen from "./src/screens/TodoScreen";
@@ -47,7 +48,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-        <SafeAreaView style={{flex: 1}}>
+        <SafeAreaView style={safeArea.root}>
             {currentScreen === 'todoScreen' ? (
                 <TodoScreen
                     selectedDate={selectedDate}

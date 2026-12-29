@@ -1,3 +1,4 @@
+import {light, dark} from "../styles/appStyles";
 import {View, Text} from "react-native";
 import TodoHeader from "../component/todo/TodoHeader";
 import DateNavigator from "../component/todo/DateNavigator";
@@ -21,6 +22,7 @@ type ScreenProps = {
 export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextDay, onGoToToday, onOpenCalendar}: ScreenProps) {
     // 다크 테마 상태 관리
     const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
+    const styles = isDarkTheme ? dark : light;
     // 할 일 목록 상태 관리
     const [todos, setTodos] = useState<Todo[]>([]);
     // 수정 중인 할 일 상태 관리
@@ -157,28 +159,28 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
         setEditingTodo(null);
     }
   return (
-      <View>
-        <TodoHeader
+      <View style={styles.screen}>
+        <TodoHeader styles={styles}
             isDarkMode={isDarkTheme}
             onChangeTheme={() => setIsDarkTheme(!isDarkTheme)}
             selectedDate={selectedDate}
         />
-        <DateNavigator
+        <DateNavigator styles={styles}
             onGoToPreviousDay={onGoToPreviousDay}
             onGoToNextDay={onGoToNextDay}
             onGoToToday={onGoToToday}
             onOpenCalendar={onOpenCalendar}
         />
-        <ProgressCard
+        <ProgressCard styles={styles}
             totalCount={totalCount}
             completedCount={completedCount}
             completedRate={completedRate}
         />
-        <TodoCreateButton
+        <TodoCreateButton styles={styles}
             onOpenCreateModal={openCreateModal}
         />
-        {actionError && <Text>{actionError}</Text>}
-        <TodoFormModal
+        {actionError && <Text style={styles.error}>{actionError}</Text>}
+        <TodoFormModal styles={styles}
             visible={isModalOpen}
             editingTodo={editingTodo}
             onClose={closeModal}
@@ -186,15 +188,15 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
             formError={formError}
         />
           {loadStatus === 'loading' && (
-              <Text>할 일을 불러오는 중입니다.</Text>
+              <Text style={styles.loading}>할 일을 불러오는 중입니다.</Text>
           )}
 
           {loadStatus === 'error' && (
-              <Text>할 일을 불러오지 못했습니다.</Text>
+              <Text style={styles.error}>할 일을 불러오지 못했습니다.</Text>
           )}
 
           {loadStatus === 'ready' && (
-              <TodoListSection
+              <TodoListSection styles={styles}
                   todos={todos}
                   onEdit={openEditModal}
                   onUpdateCompletion={updateTodoCompletion}

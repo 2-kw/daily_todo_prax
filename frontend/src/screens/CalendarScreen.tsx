@@ -1,3 +1,4 @@
+import {light as styles} from "../styles/appStyles";
 import {Text, View} from "react-native";
 import {CalendarHeader} from "../component/calendar/CalendarHeader";
 import CalendarView from "../component/calendar/CalendarView";
@@ -33,12 +34,12 @@ export default function CalendarScreen({selectedDate, onHandleSelectedDate, onOp
     }, [visibleMonth]);
 
   return (
-    <View>
+    <View style={styles.screen}>
       <CalendarHeader
           selectedDate={selectedDate}
           onOpenTodo={onOpenTodo}
       />
-      {calendarError && <Text>{calendarError}</Text>}
+      {calendarError && <Text style={styles.error}>{calendarError}</Text>}
       <CalendarView
           selectedDate={selectedDate}
           calendarSummary={calendarSummary}

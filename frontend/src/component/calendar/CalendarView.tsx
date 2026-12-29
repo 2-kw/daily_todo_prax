@@ -1,3 +1,4 @@
+import {light as styles} from "../../styles/appStyles";
 import {View} from "react-native";
 import {Calendar} from "react-native-calendars";
 import {CalendarSummary} from "../../types/Todo";
@@ -27,19 +28,20 @@ export default function CalendarView({selectedDate, calendarSummary, onHandleSel
 
         markedDates[day.todoDate] = {
             marked: true,
-            dotColor: allCompleted ? 'green' : 'red'
+            dotColor: styles.dotColor(allCompleted)
         };
     }
 
     markedDates[selectedDate] = {
         ...markedDates[selectedDate],
         selected: true,
-        selectedColor: "#007AFF"
+        dotColor: styles.calendarTheme.selectedDayTextColor,
+        selectedColor: styles.selectedColor
     };
 
     return (
-        <View>
-            <Calendar
+        <View style={styles.calendar}>
+            <Calendar theme={styles.calendarTheme}
                 initialDate={selectedDate}
                 onDayPress={(day) => onHandleSelectedDate(day.dateString)}
                 markedDates={markedDates}

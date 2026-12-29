@@ -1,3 +1,4 @@
+import {light as styles} from "../../styles/appStyles";
 import {Text, View} from "react-native";
 import {ActionButton} from "../../common/ActionButton";
 
@@ -8,10 +9,10 @@ type CalendarHeaderProps = {
 
 export function CalendarHeader({selectedDate, onOpenTodo} : CalendarHeaderProps) {
     return (
-        <View>
-            <Text>{selectedDate}</Text>
-            <Text>달력</Text>
-            <ActionButton
+        <View style={styles.heading}>
+            <Text style={styles.date}>{selectedDate}</Text>
+            <Text style={styles.title}>달력</Text>
+            <ActionButton style={styles.buttons.accent}
                 title="목록으로"
                 onPress={onOpenTodo}
             />

@@ -1,14 +1,16 @@
+import {type ScreenStyles} from "../../styles/appStyles";
 import {TextInput, View} from "react-native";
 
 type TodoSearchInputProps = {
+    styles: ScreenStyles;
     searchText: string;
     onChangeSearchText: (text: string) => void;
 }
 
-export default function TodoSearchInput({searchText, onChangeSearchText}: TodoSearchInputProps) {
+export default function TodoSearchInput({styles, searchText, onChangeSearchText}: TodoSearchInputProps) {
     return (
         <View>
-            <TextInput
+            <TextInput style={styles.input} placeholderTextColor={styles.placeholder}
                 placeholder="할 일 검색하기"
                 value={searchText}
                 onChangeText={onChangeSearchText}

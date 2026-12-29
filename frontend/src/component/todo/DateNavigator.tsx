@@ -1,29 +1,31 @@
+import {type ScreenStyles} from "../../styles/appStyles";
 import {View} from "react-native";
 import {ActionButton} from "../../common/ActionButton";
 
 type NavigatorButtonProps = {
+    styles: ScreenStyles;
     onGoToPreviousDay: () => void;
     onGoToToday: () => void;
     onGoToNextDay: () => void;
     onOpenCalendar: () => void;
 }
 
-export default function DateNavigator({onGoToPreviousDay, onGoToToday, onGoToNextDay, onOpenCalendar}: NavigatorButtonProps) {
+export default function DateNavigator({styles, onGoToPreviousDay, onGoToToday, onGoToNextDay, onOpenCalendar}: NavigatorButtonProps) {
   return (
-    <View>
-        <ActionButton
+    <View style={styles.navigation}>
+        <ActionButton style={styles.buttons.date}
             title="이전 날"
             onPress={onGoToPreviousDay}
         />
-        <ActionButton
+        <ActionButton style={styles.buttons.date}
             title="오늘"
             onPress={onGoToToday}
         />
-        <ActionButton
+        <ActionButton style={styles.buttons.date}
             title="다음 날"
             onPress={onGoToNextDay}
         />
-        <ActionButton
+        <ActionButton style={styles.buttons.calendar}
             title="달력"
             onPress={onOpenCalendar}
         />
