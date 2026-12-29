@@ -80,7 +80,6 @@ export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo
                                 setEditingTime(formatTime(date));
                                 setPickerTime(null);
                             }}
-
                             onDismiss={() => {
                                 setPickerTime(null);
                             }}
@@ -92,10 +91,10 @@ export default function TodoFormModal({visible, editingTodo, onClose, onSaveTodo
                 )}
                 <ActionButton
                     title={editingTodo ? '수정' : '저장'}
-                    onPress={() => onSaveTodo(editingTitle, editingTime || null)}
+                    onPress={() => onSaveTodo(editingTitle.trim(), editingTime || null)}
                     disabled={!isValidTitle}
                 />
-                <ActionButton title='등록 취소' onPress={() => onClose()} />
+                <ActionButton title={editingTodo ? '수정 취소' : '등록 취소'} onPress={() => onClose()} />
             </Modal>
             }
         </View>

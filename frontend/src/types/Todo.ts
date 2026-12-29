@@ -16,3 +16,9 @@ export type UpdateTodoRequest = {
     title: string;
     todoTime: string | null;
 };
+
+export type CalendarSummary = {
+    todoDate: string;
+    totalCount: number;
+    completedCount: number;
+};

@@ -88,6 +88,6 @@
         SET todo_date = #{todoDate}
         WHERE id = #{id}
         AND completed = FALSE
-        AND todo_date &lt;= #{todoDate}
+        AND DATEADD('DAY', 1, todo_date) = #{todoDate}
     </update>
 </mapper>

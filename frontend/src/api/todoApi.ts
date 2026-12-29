@@ -1,4 +1,5 @@
-import {CreateTodoRequest, Todo, UpdateTodoRequest} from "../types/Todo";
+import {CalendarSummary, CreateTodoRequest, Todo, UpdateTodoRequest} from "../types/Todo";
+
 
 export const BASE_URL = "http://192.168.11.17:8085/api/todos";
 
@@ -60,6 +61,33 @@ export async function updateCompletion(id:number, completed: boolean): Promise<v
 export async function deleteTodoById(id: number): Promise<void> {
     const response = await fetch(`${BASE_URL}/${id}`, {
         method: 'DELETE',
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+}
+
+// 월별 할 일 개수 조회
+export async function findCalendarSummary(month: string): Promise<CalendarSummary[]> {
+    const response = await fetch(`${BASE_URL}/calendar-summary?month=${month}`, {
+        method: 'GET',
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return response.json();
+}
+
+export async function postponeTodo(id: number, todoDate: string): Promise<void> {
+    const response = await fetch(`${BASE_URL}/${id}/date`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({todoDate}),
     });
 
     if (!response.ok) {

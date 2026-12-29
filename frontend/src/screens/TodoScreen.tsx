@@ -6,8 +6,9 @@ import TodoListSection from "../component/todo/TodoListSection";
 import TodoFormModal from "../component/todo/TodoFormModal";
 import {useEffect, useState} from "react";
 import {Todo} from "../types/Todo";
-import {createTodo, deleteTodoById, getTodos, updateCompletion, updateTodo} from "../api/todoApi";
+import {createTodo, deleteTodoById, getTodos, postponeTodo, updateCompletion, updateTodo} from "../api/todoApi";
 import TodoCreateButton from "../component/todo/TodoCreateButton";
+import {formatDate} from "../utils/DateUtils";
 
 type ScreenProps = {
     selectedDate: string;
@@ -26,6 +27,12 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
     const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
     // 폼이 열리는 시점을 관리
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    // 할 일 총 개수
+    const totalCount = todos.length;
+    // 완료된 할 일 개수
+    const completedCount = todos.filter(todo => todo.completed).length;
+    // 달성률
+    const completedRate = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
 
     // 할 일 목록 렌더링 시점 관리
     useEffect(() => {
@@ -91,6 +98,29 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
         }
     }
 
+
+    const handlePostponeTodo = async (todo: Todo) => {
+
+        // 1. 완료된 할 일인지 검사
+        if(todo.completed) {
+            return;
+        }
+
+        // 2. 해당 할 일의 날짜에서 하루 더하기
+        const todoDate = new Date(todo.todoDate);
+        todoDate.setDate(todoDate.getDate()+1);
+
+        // 3. API 호출
+        await postponeTodo(todo.id, formatDate(todoDate));
+
+        // 4. 성공 시 현재 목록에서 제거
+        setTodos(prevTodos => prevTodos.filter(t => t.id !== todo.id));
+
+
+        // 5. 실패 시 예외 처리
+
+    };
+
     // 할 일 추가 모달 열기 함수
     const openCreateModal = () => {
         setIsModalOpen(true);
@@ -123,9 +153,9 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
             onOpenCalendar={onOpenCalendar}
         />
         <ProgressCard
-            totalCount={todos.length}
-            completedCount={todos.filter(todo => todo.completed).length}
-            completedRate={todos.filter(todo => todo.completed).length / todos.length * 100}
+            totalCount={totalCount}
+            completedCount={completedCount}
+            completedRate={completedRate}
         />
         <TodoCreateButton
             onOpenCreateModal={openCreateModal}
@@ -141,6 +171,7 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
             onEdit={openEditModal}
             onUpdateCompletion={updateTodoCompletion}
             onDelete={deleteTodo}
+            onPostpone={handlePostponeTodo}
         />
       </View>
   )

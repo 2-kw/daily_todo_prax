@@ -9,9 +9,10 @@ type TodoListSectionProps = {
     onEdit: (todo: Todo) => void;
     onUpdateCompletion: (todoId: number, completed: boolean) => void;
     onDelete: (todoId: number) => void;
+    onPostpone: (todo: Todo) => void;
 }
 
-export default function TodoListSection({todos, onEdit, onUpdateCompletion, onDelete}: TodoListSectionProps) {
+export default function TodoListSection({todos, onEdit, onUpdateCompletion, onDelete, onPostpone}: TodoListSectionProps) {
     // 검색어 상태 관리
     const [searchText, setSearchText] = useState<string>('');
     // 검색어 키워드(공백 제거, 소문자 변환)
@@ -32,7 +33,7 @@ export default function TodoListSection({todos, onEdit, onUpdateCompletion, onDe
                     data={searchedTodos}
                     keyExtractor={(item) => item.id.toString()}
                     renderItem={({item}) =>
-                        <TodoItem todo={item} onEdit={onEdit} onUpdateCompletion={onUpdateCompletion} onDelete={onDelete} />
+                        <TodoItem todo={item} onEdit={onEdit} onUpdateCompletion={onUpdateCompletion} onDelete={onDelete} onPostpone={onPostpone}/>
                 }
                 />
             )}
