@@ -1,9 +1,10 @@
-import {light as styles} from "../../styles/appStyles";
+import {ScreenStyles} from "../../styles/appStyles";
 import {View} from "react-native";
 import {Calendar} from "react-native-calendars";
 import {CalendarSummary} from "../../types/Todo";
 
 type CalendarViewProps = {
+    styles: ScreenStyles;
     selectedDate: string;
     calendarSummary: CalendarSummary[] | null;
     onHandleSelectedDate: (date: string) => void;
@@ -17,7 +18,7 @@ type DayMark = {
     selectedColor?: string;
 };
 
-export default function CalendarView({selectedDate, calendarSummary, onHandleSelectedDate, onChangeMonth}: CalendarViewProps) {
+export default function CalendarView({styles, selectedDate, calendarSummary, onHandleSelectedDate, onChangeMonth}: CalendarViewProps) {
     // key, value 타입의 객체
     const markedDates: Record<string, DayMark> = {};
 

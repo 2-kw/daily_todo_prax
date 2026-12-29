@@ -1,5 +1,5 @@
-import {light, dark} from "../styles/appStyles";
-import {View, Text} from "react-native";
+import {ScreenStyles} from "../styles/appStyles";
+import {Text, View} from "react-native";
 import TodoHeader from "../component/todo/TodoHeader";
 import DateNavigator from "../component/todo/DateNavigator";
 import ProgressCard from "../component/todo/ProgressCard";
@@ -12,6 +12,9 @@ import TodoCreateButton from "../component/todo/TodoCreateButton";
 import {formatDate} from "../utils/DateUtils";
 
 type ScreenProps = {
+    styles: ScreenStyles;
+    isDarkTheme: boolean;
+    onChangeTheme: (enabled: boolean) => void;
     selectedDate: string;
     onGoToPreviousDay: () => void;
     onGoToNextDay: () => void;
@@ -19,10 +22,8 @@ type ScreenProps = {
     onOpenCalendar: () => void;
 };
 
-export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextDay, onGoToToday, onOpenCalendar}: ScreenProps) {
-    // 다크 테마 상태 관리
-    const [isDarkTheme, setIsDarkTheme] = useState<boolean>(false);
-    const styles = isDarkTheme ? dark : light;
+export default function TodoScreen({styles, isDarkTheme, onChangeTheme, selectedDate, onGoToPreviousDay, onGoToNextDay, onGoToToday, onOpenCalendar}: ScreenProps) {
+
     // 할 일 목록 상태 관리
     const [todos, setTodos] = useState<Todo[]>([]);
     // 수정 중인 할 일 상태 관리
@@ -160,9 +161,10 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
     }
   return (
       <View style={styles.screen}>
-        <TodoHeader styles={styles}
+        <TodoHeader
+            styles={styles}
             isDarkMode={isDarkTheme}
-            onChangeTheme={() => setIsDarkTheme(!isDarkTheme)}
+            onChangeTheme={onChangeTheme}
             selectedDate={selectedDate}
         />
         <DateNavigator styles={styles}

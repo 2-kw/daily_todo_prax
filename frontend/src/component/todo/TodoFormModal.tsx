@@ -1,5 +1,5 @@
 import {type ScreenStyles} from "../../styles/appStyles";
-import {Keyboard, Modal, Platform, Text, TextInput, View} from "react-native";
+import {Keyboard, KeyboardAvoidingView, Modal, Platform, Text, TextInput, View} from "react-native";
 import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
 import {ActionButton} from "../../common/ActionButton";
 import {Todo} from "../../types/Todo";
@@ -20,7 +20,6 @@ type TodoFormModalProps = {
 }
 
 export default function TodoFormModal({styles, visible, editingTodo, onClose, onSaveTodo, formError}: TodoFormModalProps) {
-
     // 이미 등록된 할 일의 제목
     const [editingTitle, setEditingTitle] = useState<string>('');
     // 이미 등록된 할 일의 시간
@@ -64,47 +63,53 @@ export default function TodoFormModal({styles, visible, editingTodo, onClose, on
             {visible &&
             <Modal transparent>
                 <SafeAreaProvider style={styles.backdrop}>
-                    <SafeAreaView style={styles.sheet}>
-                        <Text style={styles.formTitle}>{editingTodo === null ? '할 일 추가' : '할 일 수정'}</Text>
-                        <TextInput style={styles.input} placeholderTextColor={styles.placeholder}
-                            placeholder="제목"
-                            value={editingTitle}
-                            onChangeText={setEditingTitle}
-                            maxLength={200}
-                        ></TextInput>
-                        <ActionButton style={styles.buttons.accent}
-                            title={editingTime !== '' ? `시간 변경 · ${editingTime}` : '시간 선택'}
-                            onPress={openTimePicker}
-                        />
-                        {pickerTime !== null && (
-                            <View style={styles.picker}>
-                                <DateTimePicker textColor={styles.task.color}
-                                    value={pickerTime}
-                                    mode="time"
-                                    display="spinner"
-                                    onValueChange={(_event, date) => {
-                                        setEditingTime(formatTime(date));
-                                        setPickerTime(Platform.OS === 'android' ? null : date);
-                                    }}
-                                    onDismiss={() => {
-                                        setPickerTime(null);
-                                    }}
-                                />
-                            </View>
-                        )}
-                        {editingTime !== '' && (
-                            <ActionButton style={styles.buttons.quiet} title="시간 비우기" onPress={() => setEditingTime('')}/>
-                        )}
-                        {formError !== null && (
-                            <Text style={styles.error}>{formError}</Text>
-                        )}
-                        <ActionButton style={styles.buttons.primary}
-                            title={editingTodo ? '수정' : '저장'}
-                            onPress={() => onSaveTodo(editingTitle.trim(), editingTime || null)}
-                            disabled={!isValidTitle}
-                        />
-                        <ActionButton style={styles.buttons.quiet} title={editingTodo ? '수정 취소' : '등록 취소'} onPress={() => onClose()} />
-                    </SafeAreaView>
+                    <KeyboardAvoidingView
+                        style={styles.backdrop}
+                        behavior="padding"
+                        enabled={Platform.OS === 'ios'}
+                    >
+                        <SafeAreaView style={styles.sheet}>
+                            <Text style={styles.formTitle}>{editingTodo === null ? '할 일 추가' : '할 일 수정'}</Text>
+                            <TextInput style={styles.input} placeholderTextColor={styles.placeholder}
+                                placeholder="제목"
+                                value={editingTitle}
+                                onChangeText={setEditingTitle}
+                                maxLength={200}
+                            ></TextInput>
+                            <ActionButton style={styles.buttons.accent}
+                                title={editingTime !== '' ? `시간 변경 · ${editingTime}` : '시간 선택'}
+                                onPress={openTimePicker}
+                            />
+                            {pickerTime !== null && (
+                                <View style={styles.picker}>
+                                    <DateTimePicker textColor={styles.task.color}
+                                        value={pickerTime}
+                                        mode="time"
+                                        display="spinner"
+                                        onValueChange={(_event, date) => {
+                                            setEditingTime(formatTime(date));
+                                            setPickerTime(Platform.OS === 'android' ? null : date);
+                                        }}
+                                        onDismiss={() => {
+                                            setPickerTime(null);
+                                        }}
+                                    />
+                                </View>
+                            )}
+                            {editingTime !== '' && (
+                                <ActionButton style={styles.buttons.quiet} title="시간 비우기" onPress={() => setEditingTime('')}/>
+                            )}
+                            {formError !== null && (
+                                <Text style={styles.error}>{formError}</Text>
+                            )}
+                            <ActionButton style={styles.buttons.primary}
+                                title={editingTodo ? '수정' : '저장'}
+                                onPress={() => onSaveTodo(editingTitle.trim(), editingTime || null)}
+                                disabled={!isValidTitle}
+                            />
+                            <ActionButton style={styles.buttons.quiet} title={editingTodo ? '수정 취소' : '등록 취소'} onPress={() => onClose()} />
+                        </SafeAreaView>
+                    </KeyboardAvoidingView>
                 </SafeAreaProvider>
             </Modal>
             }

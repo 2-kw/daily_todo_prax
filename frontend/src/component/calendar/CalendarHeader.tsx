@@ -1,13 +1,14 @@
-import {light as styles} from "../../styles/appStyles";
+import {ScreenStyles} from "../../styles/appStyles";
 import {Text, View} from "react-native";
 import {ActionButton} from "../../common/ActionButton";
 
 type CalendarHeaderProps = {
+    styles: ScreenStyles;
     selectedDate: string;
     onOpenTodo: () => void;
 };
 
-export function CalendarHeader({selectedDate, onOpenTodo} : CalendarHeaderProps) {
+export function CalendarHeader({styles, selectedDate, onOpenTodo} : CalendarHeaderProps) {
     return (
         <View style={styles.heading}>
             <Text style={styles.date}>{selectedDate}</Text>

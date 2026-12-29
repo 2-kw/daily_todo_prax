@@ -77,7 +77,7 @@ function createStyles(c: typeof palettes.light) {
         doneTime: {color: c.success},
 
         // 등록 및 수정 모달
-        backdrop: {backgroundColor: "rgba(0,0,0,0.42)", justifyContent: "flex-end"},
+        backdrop: {flex: 1, backgroundColor: "rgba(0,0,0,0.42)", justifyContent: "flex-end",},
         sheet: {
             width: "100%", maxWidth: 560, alignSelf: "center", backgroundColor: c.surface,
             borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingHorizontal: 16,
@@ -118,7 +118,7 @@ function createStyles(c: typeof palettes.light) {
             textDayHeaderFontWeight: "600", textDayFontSize: 15,
         } as const,
         selectedColor: c.accent,
-        dotColor: (completed: boolean) => completed ? c.success : c.accent,
+        dotColor: (completed: boolean) => completed ? c.success : c.red,
     };
 }
 

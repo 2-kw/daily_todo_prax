@@ -4,7 +4,7 @@ import {Switch, Text, View} from "react-native";
 type DarkModeProps = {
     styles: ScreenStyles;
     isDarkMode: boolean
-    onChangeTheme: () => void
+    onChangeTheme: (enabled: boolean) => void
 };
 
 type TodoHeader = {
