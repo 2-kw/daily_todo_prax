@@ -1,4 +1,4 @@
-import {View} from "react-native";
+import {Text, View} from "react-native";
 import {CalendarHeader} from "../component/calendar/CalendarHeader";
 import CalendarView from "../component/calendar/CalendarView";
 import {useState, useEffect} from "react";
@@ -16,6 +16,7 @@ export default function CalendarScreen({selectedDate, onHandleSelectedDate, onOp
     const [visibleMonth, setVisibleMonth] = useState<string>(selectedDate.slice(0, 7));
     // 현재 선택된 달의 일정 요약을 관리
     const [calendarSummary, setCalendarSummary] = useState<CalendarSummary[] | null>(null);
+    const [calendarError, setCalendarError] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchCalendarSummary = async () => {
@@ -24,6 +25,7 @@ export default function CalendarScreen({selectedDate, onHandleSelectedDate, onOp
                 setCalendarSummary(response);
             }catch(error) {
                 console.error(error);
+                setCalendarError('일별 일정 요약을 불러오지 못했어요.')
             }
         };
 
@@ -36,6 +38,7 @@ export default function CalendarScreen({selectedDate, onHandleSelectedDate, onOp
           selectedDate={selectedDate}
           onOpenTodo={onOpenTodo}
       />
+      {calendarError && <Text>{calendarError}</Text>}
       <CalendarView
           selectedDate={selectedDate}
           calendarSummary={calendarSummary}

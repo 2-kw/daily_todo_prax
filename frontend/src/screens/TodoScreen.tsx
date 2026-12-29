@@ -1,4 +1,4 @@
-import {View} from "react-native";
+import {View, Text} from "react-native";
 import TodoHeader from "../component/todo/TodoHeader";
 import DateNavigator from "../component/todo/DateNavigator";
 import ProgressCard from "../component/todo/ProgressCard";
@@ -27,6 +27,13 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
     const [editingTodo, setEditingTodo] = useState<Todo | null>(null);
     // 폼이 열리는 시점을 관리
     const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+    // 목록 조회 상태 관리
+    const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+    // 할 일 등록 및 수정 실패 상태 관리
+    const [formError, setFormError] = useState<string | null>(null);
+    // 삭제, 완료 변경, 미루기 실패 상태 관리
+    const [actionError, setActionError] = useState<string | null>(null);
+
     // 할 일 총 개수
     const totalCount = todos.length;
     // 완료된 할 일 개수
@@ -36,12 +43,15 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
 
     // 할 일 목록 렌더링 시점 관리
     useEffect(() => {
+        setLoadStatus('loading');
         const fetchTodo = async () => {
             try {
                 const response = await getTodos(selectedDate);
                 setTodos(response);
+                setLoadStatus('ready');
             } catch (error) {
                 console.error(error);
+                setLoadStatus('error');
             }
         };
 
@@ -61,14 +71,21 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
                 // 수정
                 await updateTodo(editingTodo.id, {title, todoTime});
             }
-            closeModal();
-
-            const data = await getTodos(selectedDate);
-            setTodos(data);
-
         } catch (error) {
             console.error(error);
+
+            setFormError(
+                editingTodo === null
+                    ? '할 일을 등록하지 못했습니다.'
+                    : '할 일을 수정하지 못했습니다.'
+            );
+            // 등록 또는 수정에 실패했을 때 모달이 닫히지 않고 입력 값을 유지
+            return;
         }
+        closeModal();
+
+        const data = await getTodos(selectedDate);
+        setTodos(data);
     };
 
     // 할 일 완료 상태 업데이트 함수
@@ -83,6 +100,7 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
             setTodos(data);
         } catch (error) {
             console.error(error);
+            setActionError('할 일 완료 상태를 변경하지 못했어요.')
         }
     }
 
@@ -95,29 +113,29 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
             setTodos(data);
         } catch (error) {
             console.error(error);
+            setActionError('할 일을 삭제하지 못했어요.')
         }
     }
 
-
+    // 할 일 미루기 함수
     const handlePostponeTodo = async (todo: Todo) => {
 
-        // 1. 완료된 할 일인지 검사
+        // 완료된 할 일인지 검사
         if(todo.completed) {
             return;
         }
 
-        // 2. 해당 할 일의 날짜에서 하루 더하기
-        const todoDate = new Date(todo.todoDate);
-        todoDate.setDate(todoDate.getDate()+1);
+        try {
+            const todoDate = new Date(todo.todoDate);
+            todoDate.setDate(todoDate.getDate()+1);
 
-        // 3. API 호출
-        await postponeTodo(todo.id, formatDate(todoDate));
-
-        // 4. 성공 시 현재 목록에서 제거
-        setTodos(prevTodos => prevTodos.filter(t => t.id !== todo.id));
-
-
-        // 5. 실패 시 예외 처리
+            await postponeTodo(todo.id, formatDate(todoDate));
+            // 성공 시 목록에서 제거
+            setTodos(prevTodos => prevTodos.filter(t => t.id !== todo.id));
+        } catch (error) {
+            console.error(error);
+            setActionError('할 일을 미루지 못했습니다.');
+        }
 
     };
 
@@ -138,7 +156,6 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
         setIsModalOpen(false);
         setEditingTodo(null);
     }
-
   return (
       <View>
         <TodoHeader
@@ -160,19 +177,31 @@ export default function TodoScreen({selectedDate, onGoToPreviousDay, onGoToNextD
         <TodoCreateButton
             onOpenCreateModal={openCreateModal}
         />
+        {actionError && <Text>{actionError}</Text>}
         <TodoFormModal
             visible={isModalOpen}
             editingTodo={editingTodo}
             onClose={closeModal}
             onSaveTodo={saveTodo}
+            formError={formError}
         />
-        <TodoListSection
-            todos={todos}
-            onEdit={openEditModal}
-            onUpdateCompletion={updateTodoCompletion}
-            onDelete={deleteTodo}
-            onPostpone={handlePostponeTodo}
-        />
+          {loadStatus === 'loading' && (
+              <Text>할 일을 불러오는 중입니다.</Text>
+          )}
+
+          {loadStatus === 'error' && (
+              <Text>할 일을 불러오지 못했습니다.</Text>
+          )}
+
+          {loadStatus === 'ready' && (
+              <TodoListSection
+                  todos={todos}
+                  onEdit={openEditModal}
+                  onUpdateCompletion={updateTodoCompletion}
+                  onDelete={deleteTodo}
+                  onPostpone={handlePostponeTodo}
+              />
+          )}
       </View>
   )
 }

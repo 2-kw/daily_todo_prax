@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import TodoScreen from "./src/screens/TodoScreen";
 import CalendarScreen from "./src/screens/CalendarScreen";
 import {getToday, moveDate} from "./src/utils/DateUtils";
+import {SafeAreaProvider, SafeAreaView} from "react-native-safe-area-context";
 
 type Screen = 'todoScreen' | 'calendarScreen';
 
@@ -45,22 +46,24 @@ export default function App() {
   }
 
   return (
-    <View>
-        {currentScreen === 'todoScreen' ? (
-            <TodoScreen
-                selectedDate={selectedDate}
-                onGoToPreviousDay={goToPreviousDay}
-                onGoToNextDay={goToNextDay}
-                onGoToToday={goToToday}
-                onOpenCalendar={openCalendar}
-            />
-        ) : (
-            <CalendarScreen
-                selectedDate={selectedDate}
-                onHandleSelectedDate={handleSelectedDate}
-                onOpenTodo={openTodo}
-            />
-        )}
-    </View>
+    <SafeAreaProvider>
+        <SafeAreaView style={{flex: 1}}>
+            {currentScreen === 'todoScreen' ? (
+                <TodoScreen
+                    selectedDate={selectedDate}
+                    onGoToPreviousDay={goToPreviousDay}
+                    onGoToNextDay={goToNextDay}
+                    onGoToToday={goToToday}
+                    onOpenCalendar={openCalendar}
+                />
+            ) : (
+                <CalendarScreen
+                    selectedDate={selectedDate}
+                    onHandleSelectedDate={handleSelectedDate}
+                    onOpenTodo={openTodo}
+                />
+            )}
+        </SafeAreaView>
+    </SafeAreaProvider>
   );
 }

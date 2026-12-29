@@ -24,6 +24,10 @@ export async function createTodo(data: CreateTodoRequest) : Promise<Todo> {
         body: JSON.stringify(data),
     });
 
+    if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
     return response.json();
 }
 
